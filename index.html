@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ana201_quizy — CYGNA QUIZ</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#f4f6fb;color:#111}body.dark{background:#0f172a;color:#e2e8f0}
+header{background:#0b2a5b;color:#fff;padding:14px;display:flex;justify-content:space-between;position:sticky;top:0}body.dark header{background:#020617}
+button{border:0;border-radius:10px;padding:12px 14px;font-size:16px;cursor:pointer;background:#0b2a5b;color:#fff;margin:4px}button.sec{background:#e2e8f0;color:#111}body.dark button.sec{background:#334155;color:#fff}
+.wrap{max-width:900px;margin:auto;padding:14px}.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0}body.dark .card{background:#1e293b}
+.opt{display:block;width:100%;text-align:left;background:#eef2ff;color:#111;border:2px solid #c7d2fe;margin:8px 0}body.dark .opt{background:#0f172a;color:#e2e8f0}
+.opt.sel{border-color:#0b2a5b;background:#dbeafe}.opt.correct{background:#bbf7d0!important;border-color:#16a34a}.opt.wrong{background:#fecaca!important;border-color:#dc2626}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #cbd5e1;font-size:16px;margin:6px 0}body.dark input,body.dark select{background:#0f172a;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.pill{display:inline-block;padding:6px 10px;border-radius:20px;background:#e0e7ff;margin:3px;font-size:13px}body.dark .pill{background:#334155}
+.qnav button{padding:8px 10px;margin:3px;background:#e2e8f0;color:#111}.qnav button.ans{background:#93c5fd}.qnav button.flag{outline:3px solid #f59e0b}.qnav button.cur{outline:3px solid #0b2a5b}
+.small{font-size:14px;opacity:.85}.hide{display:none}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}
+@media(max-width:600px){button{width:100%}}</style></head><body>
+<header><b>CYGNA QUIZ - ana201_quizy</b><span><button class="sec" onclick="toggleDark()">Dark</button><button class="sec" onclick="goHome()">Home</button></span></header>
+<div class="wrap"><div id="home"></div><div id="setup" class="hide"></div><div id="quiz" class="hide"></div><div id="results" class="hide"></div></div>
+<script>
+const RAW=`Terminology|easy|Anatomical position palms face?|Anterior forward|Posterior backward|Upward|Downward|0|Palms face forward in anatomical position.
+Terminology|easy|Superior means?|Toward head upper|Toward feet lower|Toward midline|Away from midline|0|Superior toward head.
+Terminology|easy|Inferior means?|Toward feet lower|Toward head|Toward front|Toward back|0|Inferior toward feet.
+Terminology|easy|Anterior also called?|Ventral|Dorsal|Proximal|Distal|0|Anterior ventral front.
+Terminology|easy|Posterior also called?|Dorsal|Ventral|Medial|Superior|0|Posterior dorsal back.
+Terminology|easy|Medial means?|Toward midline|Away from midline|Toward head|Toward feet|0|Medial toward midline.
+Terminology|easy|Lateral means?|Away from midline|Toward midline|Toward front|Toward back|0|Lateral away from midline.
+Terminology|easy|Proximal means?|Nearer trunk origin|Farther from trunk|Toward midline|Toward surface|0|Proximal nearer trunk.
+Terminology|easy|Distal means?|Farther from trunk|Nearer trunk|Toward head|Deep|0|Distal farther from trunk.
+Terminology|medium|Flexion at elbow does what?|Decreases angle forearm-arm|Increases angle|Moves away midline|Rotates palm down|0|Flexion decreases joint angle.
+Terminology|medium|Extension does what?|Increases angle straightens|Decreases angle|Abducts|Pronates|0|Extension increases angle.
+Terminology|medium|Abduction means?|Away from midline|Toward midline|Forward bending|Backward bending|0|Abduction away from midline.
+Terminology|medium|Adduction means?|Toward midline|Away from midline|Rotation|Circumduction|0|Adduction toward midline.
+Terminology|medium|Pronation turns palm?|Posteriorly downward when flexed|Anteriorly upward|Toward midline|Away midline|0|Pronation palm posterior inferior.
+Terminology|medium|Supination turns palm?|Anteriorly upward when flexed|Posteriorly|Toward midline|Downward|0|Supination palm anterior superior.
+Terminology|medium|Circumduction is?|Circular combo flexion extension abduction adduction|Simple flexion|Simple rotation|Side bending only|0|Circumduction sequential circular movement.
+Terminology|medium|Opposition of thumb is?|Thumb to touch other fingers|Thumb away only|Thumb extension|Thumb rotation alone|0|Opposition thumb across palm.
+Terminology|medium|Eversion of foot is?|Sole turns outward|Sole turns inward|Foot points down|Foot points up|0|Eversion sole outward.
+Terminology|medium|Inversion of foot is?|Sole turns inward|Sole turns outward|Dorsiflexion|Plantarflexion|0|Inversion sole inward.
+Terminology|hard|Dorsiflexion at ankle?|Foot up toward shin|Foot points down|Foot turns out|Foot turns in|0|Dorsiflexion lifts foot to shin.
+Bones|easy|Pectoral girdle bones are?|Clavicle plus scapula|Humerus plus radius|Ulna plus radius|Carpals plus metacarpals|0|Pectoral girdle clavicle scapula.
+Bones|easy|Clavicle articulates medially with?|Manubrium of sternum|Acromion|Coracoid|Glenoid|0|Medial clavicle manubrium SC joint.
+Bones|easy|Clavicle articulates laterally with?|Acromion|Manubrium|Coracoid|Humeral head|0|Lateral clavicle acromion AC joint.
+Bones|medium|Clavicle has no?|Medullary cavity|Two ends|Two surfaces|Curvature|0|Clavicle no medullary cavity trap.
+Bones|medium|Conoid tubercle is on?|Inferior surface clavicle|Superior scapula|Humerus|Ulna|0|Conoid tubercle inferior clavicle.
+Bones|medium|Scapula spine divides posterior into?|Supraspinous plus infraspinous fossae|Subscapular plus supraspinous|Glenoid plus coracoid|Acromion plus neck|0|Spine divides supraspinous infraspinous.
+Bones|easy|Glenoid cavity articulates with?|Head of humerus|Head of radius|Olecranon|Clavicle|0|Glenoid holds humeral head.
+Bones|medium|Coracoid process is part of?|Scapula|Clavicle|Humerus|Radius|0|Coracoid scapular process.
+Bones|medium|Acromion is continuation of?|Spine of scapula|Coracoid|Clavicle|Neck of scapula|0|Acromion extends from spine.
+Bones|medium|Suprascapular notch is on?|Superior border scapula|Inferior angle|Glenoid|Coracoid|0|Suprascapular notch superior border.
+Bones|medium|Humerus head articulates with?|Glenoid cavity|Radial notch|Trochlear notch|Acromion|0|Humeral head in glenoid.
+Bones|medium|Intertubercular groove contains?|Long head biceps tendon|Short head biceps|Triceps tendon|Deltoid tendon|0|Long head biceps in groove.
+Bones|medium|Greater tubercle is?|Lateral to lesser tubercle|Medial to lesser|On distal humerus|On radius|0|Greater lateral lesser medial.
+Bones|medium|Capitulum articulates with?|Head of radius|Trochlear notch|Olecranon|Ulna head|0|Capitulum meets radial head.
+Bones|medium|Trochlea articulates with?|Trochlear notch ulna|Head radius|Glenoid|Scaphoid|0|Trochlea in trochlear notch ulna.
+Bones|medium|Olecranon is proximal part of?|Ulna|Radius|Humerus|Scaphoid|0|Olecranon proximal ulna.
+Bones|medium|Coronoid process is on?|Ulna anterior proximal|Radius distal|Humerus distal|Scapula|0|Coronoid anterior proximal ulna.
+Bones|medium|Radial notch ulna articulates with?|Head of radius|Head of ulna|Trochlea|Capitulum|0|Radial notch holds radial head.
+Bones|medium|Head of ulna is at?|Distal end|Proximal end|Middle shaft|Neck only|0|Ulna head distal.
+Bones|medium|Radial vs ulnar styloid?|Radial larger extends farther distally|Ulnar larger|Equal|Ulnar extends farther|0|Radial styloid larger extends farther trap.
+Bones|medium|Interosseous membrane fibres run?|Obliquely inferomedially radius to ulna|Horizontally|Vertically upward|Obliquely superolaterally|0|Fibres inferomedially radius to ulna.
+Bones|hard|Carpal bones total?|8|5|7|14|0|8 carpals two rows of 4.
+Bones|hard|Proximal row lateral to medial is?|Scaphoid lunate triquetrum pisiform|Trapezium trapezoid capitate hamate|Scaphoid lunate hamate pisiform|Trapezium scaphoid lunate triquetrum|0|Proximal scaphoid lunate triquetrum pisiform.
+Bones|hard|Distal row lateral to medial is?|Trapezium trapezoid capitate hamate|Scaphoid lunate triquetrum pisiform|Trapezium capitate hamate trapezoid|Scaphoid trapezoid capitate hamate|0|Distal trapezium trapezoid capitate hamate.
+Bones|hard|Largest carpal bone is?|Capitate|Scaphoid|Hamate|Lunate|0|Capitate largest.
+Bones|hard|Largest in proximal row is?|Scaphoid|Capitate|Lunate|Pisiform|0|Scaphoid largest proximal.
+Bones|hard|Hook of hamate is?|Hooked process anteriorly|On scaphoid|On capitate|On trapezium|0|Hamate hook anteriorly.
+Bones|hard|Pisiform lies on?|Palmar surface triquetrum|Dorsal scaphoid|Capitate|Trapezium|0|Pisiform palmar triquetrum.
+Bones|medium|Metacarpals total?|5|8|14|4|0|5 metacarpals.
+Bones|medium|Thumb metacarpal is?|Shortest plus thickest|Longest plus thinnest|Shortest plus thinnest|Longest plus thickest|0|1st metacarpal shortest thickest.
+Bones|medium|Thumb has how many phalanges?|2|3|1|4|0|Thumb 2 others 3.
+Shoulder Muscles|easy|Pectoralis major main action?|Adduct plus medially rotate humerus|Abduct plus laterally rotate|Flex elbow|Extend wrist|0|Pec major adducts medially rotates.
+Shoulder Muscles|medium|Clavicular head pec major alone?|Flexes humerus|Extends humerus|Abducts|Pronates|0|Clavicular head flexes.
+Shoulder Muscles|medium|Sternocostal head pec major alone?|Extends flexed humerus|Flexes humerus|Abducts|Supinates|0|Sternocostal extends from flexed.
+Shoulder Muscles|medium|Pec major distal attachment?|Lateral lip intertubercular groove|Medial lip|Deltoid tuberosity|Coracoid|0|Pec major lateral lip.
+Shoulder Muscles|medium|Pectoralis minor attaches distally to?|Coracoid process|Acromion|Greater tubercle|Lateral lip|0|Pec minor coracoid.
+Shoulder Muscles|medium|Pec minor nerve is?|Medial pectoral C8 T1|Axillary|Long thoracic|Suprascapular|0|Pec minor medial pectoral.
+Shoulder Muscles|medium|Subclavius action?|Anchors plus depresses clavicle|Elevates scapula|Protracts scapula|Abducts arm|0|Subclavius anchors depresses clavicle.
+Shoulder Muscles|medium|Serratus anterior nerve?|Long thoracic C5 C6 C7|Axillary|Medial pectoral|Suprascapular|0|Serratus long thoracic.
+Shoulder Muscles|medium|Serratus anterior main action?|Protracts scapula holds against wall|Retracts only|Elevates clavicle|Flexes elbow|0|Serratus protracts holds scapula.
+Shoulder Muscles|hard|Boxer muscle is?|Serratus anterior|Trapezius|Deltoid|Latissimus dorsi|0|Serratus boxer muscle punching.
+Shoulder Muscles|medium|Trapezius superior fibres?|Elevate scapula|Depress scapula|Retract only|Protract|0|Superior trapezius elevates.
+Shoulder Muscles|medium|Trapezius middle fibres?|Retract scapula|Elevate|Depress|Protract|0|Middle retracts.
+Shoulder Muscles|medium|Trapezius inferior fibres?|Depress scapula|Elevate|Retract|Abduct arm|0|Inferior depresses.
+Shoulder Muscles|medium|Latissimus dorsi action?|Extends adducts medially rotates humerus|Abducts laterally rotates|Flexes elbow|Supinates|0|Latissimus extends adducts medially rotates.
+Shoulder Muscles|medium|Levator scapulae action?|Elevates scapula|Protracts|Depresses only|Abducts arm|0|Levator elevates scapula.
+Shoulder Muscles|medium|Rhomboids action?|Retract plus rotate scapula|Protract|Elevate only|Abduct arm|0|Rhomboids retract rotate scapula.
+Shoulder Muscles|medium|Deltoid middle part?|Abducts arm|Flexes medially rotates|Extends laterally rotates|Adducts|0|Middle deltoid abducts.
+Shoulder Muscles|medium|Deltoid anterior part?|Flexes plus medially rotates arm|Extends laterally rotates|Abducts only|Adducts|0|Anterior deltoid flexes medially rotates.
+Shoulder Muscles|medium|Deltoid posterior part?|Extends plus laterally rotates arm|Flexes medially rotates|Abducts only|Pronates|0|Posterior deltoid extends laterally rotates.
+Shoulder Muscles|hard|First 15 degrees abduction initiated by?|Supraspinatus|Deltoid alone|Teres major|Pec major|0|Supraspinatus initiates first 15 deltoid then.
+Shoulder Muscles|hard|SITS muscles are?|Supraspinatus infraspinatus teres minor subscapularis|Supraspinatus infraspinatus teres major subscapularis|Deltoid teres major supraspinatus infraspinatus|Trapezius latissimus serratus deltoid|0|SITS supraspinatus infraspinatus teres minor subscapularis.
+Shoulder Muscles|medium|Supraspinatus nerve?|Suprascapular|Axillary|Radial|Musculocutaneous|0|Supraspinatus suprascapular.
+Shoulder Muscles|medium|Infraspinatus action?|Laterally rotates arm|Medially rotates|Flexes elbow|Pronates|0|Infraspinatus laterally rotates.
+Shoulder Muscles|medium|Teres minor nerve differs: it is?|Axillary|Suprascapular|Radial|Median|0|Teres minor axillary infraspinatus suprascapular trap.
+Shoulder Muscles|medium|Subscapularis action?|Medially rotates plus adducts arm|Laterally rotates|Abducts|Flexes elbow|0|Subscapularis medially rotates adducts.
+Shoulder Muscles|medium|Teres major nerve?|Lower subscapular|Axillary|Suprascapular|Long thoracic|0|Teres major lower subscapular.
+Shoulder Muscles|medium|Teres major distal attachment?|Medial lip intertubercular groove|Lateral lip|Deltoid tuberosity|Coracoid|0|Teres major medial lip.
+Shoulder Muscles|medium|Rotator cuff function?|Holds humeral head in glenoid|Flexes elbow|Extends wrist|Pronates|0|Cuff stabilises humeral head.
+Shoulder Muscles|hard|Deltoid nerve?|Axillary C5 C6|Suprascapular|Radial|Musculocutaneous|0|Deltoid axillary C5 C6.
+Shoulder Muscles|hard|Supraspinatus distal attachment?|Superior facet greater tubercle|Middle facet|Inferior facet|Lesser tubercle|0|Supraspinatus superior facet greater tubercle.
+Arm Forearm|easy|Anterior arm compartment nerve?|Musculocutaneous|Radial|Median|Ulnar|0|Anterior arm musculocutaneous.
+Arm Forearm|easy|Posterior arm compartment nerve?|Radial|Musculocutaneous|Median|Ulnar|0|Posterior arm radial.
+Arm Forearm|medium|Biceps brachii heads?|2 usually 10 percent have 3rd|1|3 always|4|0|Biceps usually 2 heads 10 percent 3rd.
+Arm Forearm|medium|Biceps long head arises from?|Supraglenoid tubercle|Coracoid|Acromion|Infraglenoid|0|Long head supraglenoid tubercle.
+Arm Forearm|medium|Biceps distal attachment mainly?|Radial tuberosity|Ulnar tuberosity|Coronoid|Olecranon|0|Biceps radial tuberosity.
+Arm Forearm|medium|Bicipital aponeurosis protects?|Brachial artery plus median nerve cubital fossa|Radial nerve|Ulnar nerve|Axillary artery|0|Bicipital aponeurosis protects brachial artery median nerve.
+Arm Forearm|hard|Biceps most powerful supinator when?|Elbow flexed 90 plus forearm pronated|Elbow extended|Forearm supinated for flexion|Elbow fully extended|0|Elbow flexed pronated biceps powerful supinator.
+Arm Forearm|medium|Brachialis is?|Main flexor workhorse only pure flexor|Main extensor|Supinator only|Pronator only|0|Brachialis main flexor pure flexor.
+Arm Forearm|medium|Coracobrachialis pierced by?|Musculocutaneous nerve|Radial nerve|Median nerve|Ulnar nerve|0|Musculocutaneous pierces coracobrachialis.
+Arm Forearm|medium|Triceps main extensor workhorse head?|Medial head|Long head|Lateral head|Short head|0|Medial head workhorse extension.
+Arm Forearm|medium|Triceps lateral head recruited?|Primarily against resistance|Always only|Never|Only in flexion|0|Lateral head strongest against resistance.
+Arm Forearm|medium|Anconeus is in?|Posterior compartment assists triceps|Anterior compartment|Flexor compartment|Hand|0|Anconeus posterior assists triceps.
+Arm Forearm|medium|Flexors vs extensors strength?|Flexors about 2x extensors|Extensors 2x flexors|Equal|Extensors 3x|0|Flexors about 2x extensors.
+Arm Forearm|medium|Superficial flexors common origin?|Medial epicondyle common flexor tendon|Lateral epicondyle|Radial styloid|Olecranon|0|Superficial flexors medial epicondyle.
+Arm Forearm|medium|Pronator teres forms which boundary cubital fossa?|Medial boundary|Lateral boundary|Roof|Floor|0|Pronator teres medial boundary.
+Arm Forearm|medium|FCR tendon is guide to?|Radial artery just lateral|Ulnar artery|Median nerve|Basilic vein|0|FCR guide radial artery.
+Arm Forearm|hard|Palmaris longus absent in?|About 14 percent one or both usually left|50 percent|1 percent|100 percent|0|Palmaris longus absent about 14 percent.
+Arm Forearm|medium|Palmaris longus tendon guide to?|Median nerve at wrist deep slightly medial|Radial artery|Ulnar nerve|Cephalic vein|0|Palmaris guide median nerve.
+Arm Forearm|medium|FCU fully innervated by?|Ulnar nerve|Median|Radial|Musculocutaneous|0|FCU fully ulnar exceptional.
+Arm Forearm|medium|FCU tendon guide to?|Ulnar nerve plus artery lateral side|Radial artery|Median nerve|Brachial artery|0|FCU guide ulnar nerve artery.
+Arm Forearm|medium|FDS flexes?|Middle phalanges at PIP joints|Distal phalanges at DIP|Thumb IP|Wrist only|0|FDS flexes middle phalanges PIP.
+Arm Forearm|hard|Only muscle flexing DIP joints is?|FDP|FDS|FPL|Pronator quadratus|0|FDP only flexes DIP.
+Arm Forearm|medium|FPL flexes?|Distal phalanx thumb IP only muscle|DIP fingers|Middle phalanx|Little finger only|0|FPL only flexes thumb IP.
+Arm Forearm|medium|Pronator quadratus is?|Prime mover pronation ulna-only to radius-only|Supinator|Flexor only|Extensor|0|Pronator quadratus prime pronator.
+Arm Forearm|medium|Extensors of forearm nerve?|Radial nerve branches|Median|Ulnar|Musculocutaneous|0|All extensors radial nerve.
+Arm Forearm|medium|Common extensor tendon origin?|Lateral epicondyle|Lateral supraepicondylar ridge|Medial epicondyle|Olecranon|0|Common extensor lateral epicondyle.
+Arm Forearm|medium|Brachioradialis exceptional because?|Posterior compartment muscle rotated anteriorly flexes elbow|Anterior muscle extends|Flexor that pronates|Extensor supinates only|0|Brachioradialis posterior but flexes elbow.
+Arm Forearm|medium|ECRB attaches to base of?|3rd metacarpal|2nd metacarpal|1st metacarpal|5th metacarpal|0|ECRB base 3rd ECRL 2nd trap.
+Arm Forearm|medium|Intertendinous connections restrict?|Independent extension esp ring finger|Independent flexion|Thumb opposition|Wrist flexion|0|Connections restrict independent extension ring.
+Arm Forearm|medium|Extensor expansion median band goes to?|Base middle phalanx|Base distal phalanx|Base proximal phalanx|Metacarpal head|0|Median band middle phalanx.
+Hand Wrist|easy|Thenar eminence is at?|Base of thumb lateral|Base little finger|Centre palm|Dorsum|0|Thenar thumb base.
+Hand Wrist|easy|Hypothenar eminence is at?|Base 5th finger medial|Base thumb|Centre palm|Wrist dorsal|0|Hypothenar 5th finger base.
+Hand Wrist|medium|Thenar muscles are?|APB FPB opponens pollicis|ADM FDMB opponens digiti minimi|Adductor pollicis only|Lumbricals|0|Thenar APB FPB opponens pollicis.
+Hand Wrist|medium|Hypothenar muscles are?|ADM FDMB opponens digiti minimi|APB FPB opponens pollicis|Adductor pollicis|Interossei|0|Hypothenar ADM FDMB opponens digiti minimi.
+Hand Wrist|medium|Adductor compartment muscle is?|Adductor pollicis|Opponens pollicis|APB|FDMB|0|Adductor compartment adductor pollicis.
+Hand Wrist|hard|Anatomical snuffbox medial border is?|EPL tendon|APL plus EPB tendons|Radial styloid|Scaphoid|0|Snuffbox medial EPL lateral APL EPB.
+Hand Wrist|hard|Anatomical snuffbox lateral border is?|APL plus EPB tendons|EPL tendon|Radial styloid|Trapezium|0|Lateral APL EPB.
+Hand Wrist|hard|Anatomical snuffbox floor is?|Scaphoid plus trapezium|Capitate plus hamate|Lunate plus triquetrum|Radius plus ulna|0|Floor scaphoid trapezium.
+Hand Wrist|medium|Snuffbox contents include?|Radial artery|Ulnar artery|Median nerve|Brachial artery|0|Radial artery crosses snuffbox floor.
+Hand Wrist|medium|Scaphoid tenderness snuffbox after FOOSH suggests?|Scaphoid fracture|Hamate fracture|Capitate fracture|Radius fracture only|0|Snuffbox tenderness after FOOSH scaphoid fracture.
+Hand Wrist|medium|Carpal tunnel compresses which nerve?|Median|Ulnar|Radial|Axillary|0|Carpal tunnel median nerve.
+Hand Wrist|medium|CTS spares which finger sensation?|Little finger|Thumb|Index|Middle|0|CTS spares little finger ulnar.
+Hand Wrist|medium|CTS symptoms worse at?|Night holding wheel phone book|Morning only|After eating|At rest always|0|CTS night flare holding objects.
+Hand Wrist|medium|Midpalmar space roof is?|Flexor tendons plus lumbricals|Metacarpals|Interossei|Palmar aponeurosis only|0|Midpalmar roof flexor tendons lumbricals floor metacarpals.
+Hand Wrist|medium|Midpalmar infection sign?|Loss palm concavity bulging pain passive extension middle ring|Thumb pain only|Wrist flexion only|Loss dorsiflexion|0|Midpalmar infection loss cupping bulging.
+Hand Wrist|medium|Wrist joint type?|Condyloid ellipsoid|Ball socket|Hinge|Pivot|0|Wrist condyloid.
+Hand Wrist|hard|Ulna participates in wrist joint?|No|Yes directly|Yes via disc only|Yes via styloid|0|Ulna does NOT participate wrist joint trap.
+Hand Wrist|medium|Pisiform articulates only with?|Triquetrum|Scaphoid|Capitate|Hamate|0|Pisiform only triquetrum.
+Hand Wrist|medium|Palmar radiocarpal ligaments hand follows radius during?|Supination|Pronation|Flexion only|Extension only|0|Palmar ligaments hand follows radius supination.
+Hand Wrist|medium|Dorsal radiocarpal ligaments hand follows radius during?|Pronation|Supination|Flexion|Extension|0|Dorsal ligaments hand follows radius pronation.
+Joints|easy|SC joint only articulation between?|Upper limb plus axial skeleton|Arm plus forearm|Hand plus forearm|Scapula plus humerus|0|SC only upper limb to axial skeleton.
+Joints|medium|SC joint type?|Saddle but functions ball-and-socket|Plane|Hinge|Pivot|0|SC saddle functions ball-and-socket.
+Joints|medium|SC joint divided by?|Articular disc|Articular labrum|Meniscus|Bursa|0|SC divided articular disc.
+Joints|medium|Clavicle dislocation vs fracture?|Dislocation rare fracture common|Dislocation common|Both rare|Both common|0|SC dislocation rare clavicle fracture common.
+Joints|medium|Costoclavicular ligament limits?|Elevation pectoral girdle|Depression|Protraction|Retraction|0|Costoclavicular limits elevation.
+Joints|medium|Interclavicular ligament connects?|Sternal end one clavicle to other|Clavicle to coracoid|Clavicle to acromion|Clavicle to 1st rib|0|Interclavicular clavicle to clavicle.
+Joints|medium|AC joint type?|Plane|Hinge|Ball socket|Pivot|0|AC plane joint.
+Joints|medium|AC joint located?|2-3 cm from point shoulder|At manubrium|At coracoid|At glenoid|0|AC 2-3 cm from shoulder point.
+Joints|medium|AC integrity mainly maintained by?|Coracoclavicular ligament|AC ligament alone|Coracoacromial|Transverse humeral|0|Coracoclavicular maintains AC.
+Joints|medium|Coracoclavicular ligament parts?|Conoid plus trapezoid|Superior middle inferior glenohumeral|Anterior posterior|Radial ulnar collateral|0|Coracoclavicular conoid trapezoid.
+Joints|medium|Conoid ligament shape?|Inverted triangle apex inferiorly|Horizontal band|Fan|Circle|0|Conoid inverted triangle apex inferior.
+Joints|medium|Trapezoid ligament direction?|Nearly horizontal|Vertical|Oblique inferior|Circular|0|Trapezoid nearly horizontal.
+Joints|medium|Glenohumeral type?|Ball-and-socket synovial|Hinge|Plane|Pivot|0|Glenohumeral ball-and-socket.
+Joints|hard|Glenoid accepts how much humeral head?|Little more than 1-3|All|2-3|1-2|0|Glenoid accepts little more than one third explains instability.
+Joints|medium|Glenoid labrum is?|Fibrocartilaginous ring deepening glenoid|Bone|Muscle|Bursa|0|Labrum fibrocartilage deepens glenoid.
+Joints|medium|Weakest part glenohumeral capsule?|Inferior part not reinforced by cuff|Superior|Anterior|Posterior|0|Inferior capsule weakest no cuff.
+Joints|medium|Coracohumeral ligament strengthens capsule?|Superiorly|Inferiorly|Anteriorly only|Posteriorly only|0|Coracohumeral superiorly.
+Joints|medium|Glenohumeral ligaments count?|3 superior middle inferior|2|4|1|0|3 glenohumeral ligaments.
+Joints|medium|Transverse humeral ligament converts groove to?|Canal holding biceps tendon|Fossa|Notch|Foramen|0|Transverse humeral converts groove to canal.
+Joints|medium|Glenohumeral blood supply includes?|Anterior plus posterior circumflex humeral plus suprascapular|Brachial only|Radial only|Ulnar only|0|Glenohumeral circumflex humeral suprascapular.
+Joints|medium|Subscapular bursa communicates with?|Glenohumeral cavity|Subacromial bursa|Elbow|Wrist|0|Subscapular bursa communicates glenohumeral.
+Joints|medium|Subacromial bursa normally communicates?|Does NOT normally communicate|Always communicates|Communicates via elbow|Communicates via wrist|0|Subacromial does NOT normally communicate trap.
+Joints|medium|AC movement no muscles connect bones caused by?|Axioappendicular muscles moving scapula|Deltoid only|Biceps only|Triceps only|0|AC moved by axioappendicular moving scapula.
+Joints|medium|SC blood supply?|Internal thoracic plus suprascapular|Brachial plus radial|Axillary plus ulnar|Thoracoacromial only|0|SC internal thoracic suprascapular.
+Joints|medium|Elbow joint type?|Hinge|Ball socket|Plane|Pivot|0|Elbow hinge.
+Joints|medium|Elbow articulations are?|Humeroulnar plus humeroradial|Radioulnar only|Glenohumeral only|Radiocarpal|0|Elbow humeroulnar humeroradial.
+Joints|medium|Anular ligament function?|Encircles head radius holds in radial notch|Encircles ulna|Holds olecranon|Holds humerus|0|Anular encircles radial head.
+Joints|medium|Ulnar collateral ligament strongest band?|Anterior cord-like|Posterior fan-like|Oblique slender|Transverse|0|Ulnar collateral anterior cord strongest.
+Joints|medium|Proximal radioulnar type?|Pivot|Hinge|Ball socket|Plane|0|Proximal radioulnar pivot.
+Joints|medium|Distal radioulnar type?|Pivot|Hinge|Ball socket|Plane|0|Distal radioulnar pivot.
+Joints|hard|Distal radioulnar main uniting structure?|Articular disc triangular ligament|Anular ligament|Radial collateral|Ulnar collateral|0|Articular disc main uniting distal radioulnar.
+Joints|medium|Pronation movement distal radioulnar?|Distal radius rotates anteriorly medially crossing ulna|Radius moves laterally|Ulna crosses radius|Radius stays fixed|0|Pronation distal radius anterior medial crossing ulna.
+Joints|medium|Supination movement?|Radius uncrosses distal radius lateral posterior bones parallel|Radius crosses anteriorly|Ulna crosses|Radius medial|0|Supination radius uncrosses parallel.
+Joints|hard|Pronation nerve function essentially?|Median nerve|Musculocutaneous plus radial|Axillary|Ulnar|0|Pronation essentially median nerve.
+Joints|hard|Supination nerve function?|Musculocutaneous plus radial|Median only|Ulnar only|Axillary only|0|Supination musculocutaneous radial trap.
+Joints|medium|Elbow nerve supply includes?|Musculocutaneous radial ulnar|Median only|Axillary only|Suprascapular only|0|Elbow musculocutaneous radial ulnar.
+Neuro|easy|Brachial plexus roots are?|Anterior rami C5-C8 plus T1|Posterior rami C5-T1|C1-C4|T2-T5|0|Brachial plexus anterior rami C5-C8 T1.
+Neuro|medium|Superior trunk is union of?|C5 plus C6|C7 only|C8 plus T1|C5 only|0|Superior trunk C5 C6.
+Neuro|medium|Middle trunk is?|Continuation C7|C5 plus C6|C8 plus T1|C8 only|0|Middle trunk C7.
+Neuro|medium|Inferior trunk is union of?|C8 plus T1|C5 plus C6|C7 only|C5 only|0|Inferior trunk C8 T1.
+Neuro|medium|Lateral cord from?|Anterior divisions superior plus middle trunks|Anterior inferior|Posterior all|Posterior superior|0|Lateral cord anterior superior middle.
+Neuro|medium|Medial cord from?|Anterior division inferior trunk|Anterior superior|Posterior all|Posterior middle|0|Medial cord anterior inferior.
+Neuro|medium|Posterior cord from?|Posterior divisions all 3 trunks|Anterior all|Anterior superior only|Posterior superior only|0|Posterior cord posterior divisions all trunks.
+Neuro|medium|Anterior divisions supply?|Anterior flexor compartments|Posterior extensor|Hand only|Neck only|0|Anterior divisions flexor compartments.
+Neuro|medium|Posterior divisions supply?|Posterior extensor compartments|Anterior flexor|Hand only|Neck only|0|Posterior divisions extensor compartments.
+Neuro|medium|Dermatome C5?|Lateral shoulder plus upper arm|Lateral forearm thumb index|Middle finger|Medial hand little finger|0|C5 lateral shoulder upper arm.
+Neuro|medium|Dermatome C6?|Lateral forearm thumb index|Lateral shoulder|Middle finger|Medial hand|0|C6 lateral forearm thumb index.
+Neuro|medium|Dermatome C7?|Centre forearm plus middle finger|Lateral shoulder|Medial hand|Thumb only|0|C7 centre forearm middle finger.
+Neuro|medium|Dermatome C8?|Medial hand ring plus little finger|Thumb index|Middle finger|Shoulder|0|C8 medial hand ring little.
+Neuro|medium|Dermatome T1?|Medial forearm plus lower arm|Thumb|Middle finger|Shoulder|0|T1 medial forearm lower arm.
+Neuro|medium|Dermatome T2?|Axilla plus upper medial arm|Thumb|Middle finger|Little finger|0|T2 axilla upper medial arm.
+Neuro|medium|Superficial lymphatics with basilic enter?|Cubital nodes then humeral axillary|Apical only|Deltopectoral only|Inguinal|0|Basilic superficial cubital then humeral axillary.
+Neuro|medium|Superficial with cephalic go to?|Apical axillary some deltopectoral|Cubital only|Humeral only|Inguinal|0|Cephalic superficial apical some deltopectoral.
+Neuro|medium|Deep lymphatics terminate in?|Humeral axillary nodes|Cubital only|Deltopectoral only|Apical only|0|Deep lymphatics humeral axillary.
+Neuro|medium|Axilla contains?|Axillary artery vein lymph nodes brachial plexus in fat|Only bone|Only muscle|Only skin|0|Axilla artery vein nodes plexus fat.
+Neuro|medium|Axillary sheath is?|Sleeve cervical fascia around neurovascular|Bone|Muscle|Skin|0|Axillary sheath cervical fascia sleeve.
+Neuro|medium|Brachial artery palpable where?|Medial bicipital groove medial to humerus|Posterior arm|Dorsal wrist|Axilla only|0|Brachial artery medial bicipital groove.
+Neuro|medium|Brachial artery terminal branches?|Radial plus ulnar opposite neck radius|Brachial plus radial|Ulnar plus interosseous|Axillary plus brachial|0|Brachial divides radial ulnar neck radius.
+Neuro|medium|Deep veins arm form?|Brachial vein merges with basilic to axillary|Cephalic only|Basilic only|Median cubital only|0|Brachial vein plus basilic axillary vein.
+Neuro|medium|Median cubital vein connects?|Cephalic to basilic|Radial to ulnar|Brachial to axillary|Median to ulnar|0|Median cubital cephalic to basilic.
+Clinical|medium|FOOSH means?|Fall on outstretched hand|Fall on shoulder|Fracture humerus|Fall on elbow|0|FOOSH fall on outstretched hand.
+Clinical|medium|Shingles follows?|Single dermatomal band|Whole body|Single peripheral nerve only|Both sides|0|Shingles single dermatome.
+Clinical|medium|Radiculopathy localisation uses?|Dermatomes|Myotomes only|Bones only|Vessels only|0|Dermatomes locate root compression.
+Clinical|hard|Which bursa is extension glenohumeral cavity?|Subscapular bursa|Subacromial bursa|Olecranon bursa|Subtendinous olecranon|0|Subscapular bursa extension glenohumeral.
+Clinical|medium|Olecranon bursae count?|3 intratendinous subtendinous subcutaneous|1|2|4|0|3 olecranon bursae.
+Clinical|medium|Clavicle strut function?|Holds scapula away thorax moves freely|Holds humerus|Holds radius|Holds ulna|0|Clavicle strut holds scapula away thorax.
+Clinical|medium|AC movement permitted for glenoid positioning?|15-20 degrees|60 degrees|90 degrees|0 degrees|0|AC 15-20 degrees permits glenoid positioning.
+Clinical|medium|SC movement anterior posterior range?|25-30 degrees|5 degrees|60 degrees|90 degrees|0|SC anterior posterior 25-30 degrees.
+Clinical|medium|Clavicle raised during full elevation to?|About 60 degree angle|15 degree|30 degree|90 degree|0|Clavicle raised about 60 degrees full elevation.
+Clinical|medium|Sacciform recess is?|Synovial extension superiorly between radius plus ulna distal radioulnar|Bursa|Bone|Muscle|0|Sacciform recess synovial extension distal radioulnar.
+Clinical|medium|L-shaped joint cavity coronal section is?|Distal radioulnar|Wrist|Elbow|Glenohumeral|0|Distal radioulnar cavity L-shaped.
+Clinical|medium|Carpal tunnel syndrome cause?|Median nerve compression carpal tunnel|Ulnar compression|Radial compression|Axillary compression|0|CTS median compression carpal tunnel.
+Clinical|medium|Ganglion cyst is?|Noncancerous fluid-filled lump along joints tendons|Cancer|Fracture|Dislocation|0|Ganglion noncancerous fluid lump.
+Clinical|medium|Tendinitis is?|Inflammation tendons repetitive strain|Bone break|Nerve cut|Muscle tear only|0|Tendinitis tendon inflammation repetitive strain.
+Clinical|medium|Thenar vs midpalmar separated by?|Lateral fibrous septum|Medial septum|Palmar aponeurosis|Flexor retinaculum|0|Lateral septum separates thenar midpalmar.
+Clinical|medium|Midpalmar space can communicate with?|Space of Parona forearm|Glenohumeral|Elbow|Wrist joint|0|Midpalmar can communicate Parona space.
+Clinical|medium|Space of Parona communication explains?|Spread midpalmar infection to forearm|Spread to shoulder|Spread to neck|Spread to elbow|0|Parona allows midpalmar infection spread forearm.
+Clinical|hard|Pisiform increases leverage of?|FCU|FCR|APL|EPL|0|Pisiform sesamoid increases FCU leverage.
+Clinical|hard|Which is NOT part rotator cuff?|Teres major|Supraspinatus|Infraspinatus|Teres minor|0|Teres major NOT cuff SITS are cuff trap.
+Clinical|hard|Which flexor can flex index independently at DIP?|FDP index part separates early|FDS only|FPL|Pronator quadratus|0|FDP index part independent.`;
+const Q=RAW.trim().split("\n").map(l=>{let p=l.split("|");return{topic:p[0],diff:p[1],q:p[2],opts:p.slice(3,7),ans:+p[7],exp:p[8]}});
+let state={qs:[],idx:0,answers:{},flags:new Set(),book:new Set(),mode:'practice',timed:false,sec:0,timer:null,topic:'ALL',start:Date.now(),history:JSON.parse(localStorage.getItem('ana201_hist')||'[]'),incorrect:JSON.parse(localStorage.getItem('ana201_inc')||'[]')};
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('ana201_dark',document.body.classList.contains('dark'))}
+if(localStorage.getItem('ana201_dark')=='true')document.body.classList.add('dark');
+function goHome(){clearInterval(state.timer);document.getElementById('setup').classList.add('hide');document.getElementById('quiz').classList.add('hide');document.getElementById('results').classList.add('hide');renderHome()}
+function topics(){return [...new Set(Q.map(q=>q.topic))]}
+function renderHome(){
+ let att=state.history.reduce((a,h)=>a+h.total,0),cor=state.history.reduce((a,h)=>a+h.correct,0),avg=att?Math.round(cor/att*100):0;
+ document.getElementById('home').innerHTML=`<div class="card"><h1>CYGNA QUIZ</h1><p class="small">ANA 201 - Upper Limb - Lecturer notes only - ${Q.length} questions</p>
+ <div class="grid"><div class="card"><b>Total Questions</b><h2>${Q.length}</h2></div><div class="card"><b>Attempted</b><h2>${att}</h2></div><div class="card"><b>Average</b><h2>${avg}%</h2></div><div class="card"><b>Attempts</b><h2>${state.history.length}</h2></div></div>
+ <button onclick="showSetup('practice')">Start Quiz</button><button class="sec" onclick="showSetup('practice')">Practice Mode</button><button class="sec" onclick="showSetup('exam')">Examination Mode</button><button class="sec" onclick="showResults()">My Results</button><button class="sec" onclick="showTopics()">Topics and Notes</button>
+ <div><input id="search" placeholder="Search topics / questions..." oninput="searchQ(this.value)"><div id="searchRes"></div></div></div>
+ <div class="card"><h3>Backup / Restore</h3><button class="sec" onclick="backup()">Backup</button><input type="file" onchange="restore(event)"><button class="sec" onclick="retryIncorrect()">Retry Incorrect (${state.incorrect.length})</button></div>
+ <div class="card"><h3>Recent Performance</h3>${state.history.slice(-5).map(h=>`<div>${h.date} - ${h.mode} - ${h.correct}/${h.total} (${h.pct}%) - ${h.topic}</div>`).join('')||'No attempts yet'}</div>`;
+ document.getElementById('home').classList.remove('hide');
+}
+function searchQ(v){if(!v)return document.getElementById('searchRes').innerHTML='';let r=Q.filter(q=>(q.q+q.topic).toLowerCase().includes(v.toLowerCase())).slice(0,8);document.getElementById('searchRes').innerHTML=r.map(q=>`<div class="pill">${q.topic}: ${q.q}</div>`).join('')}
+function showTopics(){document.getElementById('home').innerHTML=`<div class="card"><h2>Topics and Notes</h2>${topics().map(t=>`<div><b>${t}</b> - ${Q.filter(q=>q.topic==t).length} Q <button class="sec" onclick="showSetup('practice','${t}')">Practice ${t}</button></div>`).join('')}<button onclick="goHome()">Back</button></div>`}
+function quickTopic(t){showSetup('practice',t)}
+function showResults(){document.getElementById('home').innerHTML=`<div class="card"><h2>My Results</h2><table><tr><th>Date</th><th>Mode</th><th>Topic</th><th>Score</th></tr>${state.history.map(x=>`<tr><td>${x.date}</td><td>${x.mode}</td><td>${x.topic}</td><td>${x.correct}/${x.total} (${x.pct}%)</td></tr>`).join('')}</table><button onclick="goHome()">Back</button></div>`}
+function showSetup(mode,preset){
+ document.getElementById('home').classList.add('hide');let s=document.getElementById('setup');s.classList.remove('hide');
+ s.innerHTML=`<div class="card"><h2>Quiz Setup - ${mode}</h2>
+ <label>Topics - choose ALL or one topic</label><select id="topicSel"><option value="ALL">ALL TOPICS (${Q.length})</option>${topics().map(t=>`<option ${preset==t?'selected':''} value="${t}">${t} (${Q.filter(q=>q.topic==t).length})</option>`).join('')}</select>
+ <label><input type="checkbox" id="allTopics" checked style="width:auto"> Use ALL topics</label><p class="small">Uncheck ALL to use single topic selected above.</p>
+ <label>Number of questions</label><select id="cnt"><option>10</option><option>25</option><option selected>50</option><option>100</option><option>${Q.length}</option></select>
+ <label>Difficulty</label><select id="diff"><option value="ALL">ALL - Easy 20% Medium 50% Hard 30% mixed</option><option>easy</option><option>medium</option><option>hard</option></select>
+ <label>Mode</label><select id="modeSel"><option value="practice">Practice Mode - instant explanation</option><option value="exam">Examination Mode - no answers until submit</option></select>
+ <label>Timed?</label><select id="timed"><option value="no">Untimed</option><option value="yes">Timed (1 min per question)</option></select>
+ <button onclick="startQuiz()">Start Quiz</button><button class="sec" onclick="goHome()">Cancel</button></div>`;
+ document.getElementById('modeSel').value=mode;
+}
+function startQuiz(){
+ let all=document.getElementById('allTopics').checked;
+ let pool=Q.filter(q=>(all||q.topic==document.getElementById('topicSel').value)&&(document.getElementById('diff').value=='ALL'||q.diff==document.getElementById('diff').value));
+ pool=[...pool].sort(()=>Math.random()-.5);
+ let n=Math.min(+document.getElementById('cnt').value,pool.length);
+ state.qs=pool.slice(0,n).map(q=>{let idx=[0,1,2,3].sort(()=>Math.random()-.5);let opts=idx.map(i=>q.opts[i]);let ans=idx.indexOf(q.ans);return {...q,opts,ans};});state.idx=0;state.answers={};state.flags=new Set();state.book=new Set();state.mode=document.getElementById('modeSel').value;state.timed=document.getElementById('timed').value=='yes';state.sec=state.timed?n*60:0;state.start=Date.now();state.topic=all?'ALL':document.getElementById('topicSel').value;
+ localStorage.setItem('ana201_resume',JSON.stringify({qs:state.qs,answers:state.answers,mode:state.mode,topic:state.topic}));
+ document.getElementById('setup').classList.add('hide');document.getElementById('quiz').classList.remove('hide');
+ clearInterval(state.timer);if(state.timed){state.timer=setInterval(()=>{state.sec--;if(state.sec<=0){clearInterval(state.timer);submitQuiz(true)}renderQ()},1000)}
+ renderQ();
+}
+function renderQ(){
+ let q=state.qs[state.idx];let sel=state.answers[state.idx];let isP=state.mode=='practice';let fb='';
+ if(isP&&sel!==undefined){fb=sel==q.ans?`<div style="background:#dcfce7;padding:12px;border-radius:10px"><b>CORRECT</b><p>${q.exp}</p></div>`:`<div style="background:#fee2e2;padding:12px;border-radius:10px"><b>INCORRECT</b><p>Correct: ${q.opts[q.ans]}</p><p>${q.exp}</p></div>`}
+ document.getElementById('quiz').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between"><b>Q ${state.idx+1} / ${state.qs.length} - ${q.topic} - ${q.diff}</b><b>${state.timed?Math.floor(state.sec/60)+':'+String(state.sec%60).padStart(2,'0'):''}</b></div>
+ <div class="qnav">${state.qs.map((_,i)=>`<button class="${state.answers[i]!==undefined?'ans':''} ${state.flags.has(i)?'flag':''} ${i==state.idx?'cur':''}" onclick="state.idx=${i};renderQ()">${i+1}</button>`).join('')}</div>
+ <h2>${q.q}</h2>
+ ${q.opts.map((o,i)=>{let cls='opt';if(isP&&sel!==undefined){if(i==q.ans)cls+=' correct';if(i==sel&&sel!=q.ans)cls+=' wrong'}else if(i==sel)cls+=' sel';return `<button class="${cls}" onclick="answer(${i})">${'ABCD'[i]}. ${o}</button>`}).join('')}
+ ${fb}
+ <div><button onclick="prevQ()">Previous</button><button onclick="nextQ()">Next Question</button><button class="sec" onclick="flagQ()">Flag for Review</button><button class="sec" onclick="bookmarkQ()">Bookmark</button></div>
+ <div><button class="sec" onclick="quitQuiz()">Quit Quiz</button><button onclick="previewSubmit()">Preview and Submit</button></div>
+ <p class="small">Bookmarked: ${state.book.size} - Flagged: ${state.flags.size} - Answered: ${Object.keys(state.answers).length}/${state.qs.length} - Source: Lecturer notes</p></div>`;
+}
+function answer(i){state.answers[state.idx]=i;localStorage.setItem('ana201_resume',JSON.stringify({qs:state.qs,answers:state.answers,mode:state.mode,topic:state.topic}));renderQ()}
+function prevQ(){if(state.idx>0){state.idx--;renderQ()}}function nextQ(){if(state.idx<state.qs.length-1){state.idx++;renderQ()}}
+function flagQ(){state.flags.has(state.idx)?state.flags.delete(state.idx):state.flags.add(state.idx);renderQ()}
+function bookmarkQ(){state.book.has(state.idx)?state.book.delete(state.idx):state.book.add(state.idx);alert(state.book.has(state.idx)?'Bookmarked':'Removed bookmark');renderQ()}
+function quitQuiz(){if(confirm('Quit Quiz? Answers saved. Return to Home?')){clearInterval(state.timer);document.getElementById('quiz').classList.add('hide');renderHome()}}
+function previewSubmit(){let un=state.qs.map((_,i)=>i).filter(i=>state.answers[i]==undefined);if(!confirm(`Preview: Answered ${state.qs.length-un.length}/${state.qs.length}. Unanswered: ${un.length}. Submit?`))return;submitQuiz(false)}
+function submitQuiz(auto){
+ clearInterval(state.timer);let total=state.qs.length,correct=0,inc=[];
+ state.qs.forEach((q,i)=>{if(state.answers[i]==q.ans)correct++;else inc.push(q)});
+ let pct=Math.round(correct/total*100),tu=Math.round((Date.now()-state.start)/1000);
+ state.history.push({date:new Date().toLocaleString(),mode:state.mode,topic:state.topic,total,correct,pct});state.incorrect=[...state.incorrect,...inc];
+ localStorage.setItem('ana201_hist',JSON.stringify(state.history));localStorage.setItem('ana201_inc',JSON.stringify(state.incorrect));localStorage.removeItem('ana201_resume');
+ let review=state.qs.map((q,i)=>`<div class="card"><b>Q${i+1} ${q.topic}</b><p>${q.q}</p><p>Your answer: ${state.answers[i]!==undefined?q.opts[state.answers[i]]:'- Unanswered'}</p><p>Correct: ${q.opts[q.ans]}</p><p>${q.exp}</p></div>`).join('');
+ document.getElementById('quiz').classList.add('hide');let r=document.getElementById('results');r.classList.remove('hide');
+ r.innerHTML=`<div class="card"><h2>Results ${auto?'(Auto-submitted - time up)':''}</h2><p>Total: ${total} - Correct: ${correct} - Incorrect: ${total-correct} - Unanswered: ${state.qs.filter((_,i)=>state.answers[i]==undefined).length} - Score: ${pct}% - Time: ${Math.floor(tu/60)}m ${tu%60}s</p>
+ <button onclick="retryIncorrect()">Retry Incorrect</button><button onclick="goHome();document.getElementById('results').classList.add('hide')">Home</button></div><h3>Review</h3>${review}`;
+}
+function retryIncorrect(){if(!state.incorrect.length)return alert('No incorrect yet');state.qs=state.incorrect.slice(0,50);state.incorrect=[];state.idx=0;state.answers={};state.mode='practice';document.getElementById('results').classList.add('hide');document.getElementById('quiz').classList.remove('hide');renderQ()}
+function backup(){let b=new Blob([JSON.stringify({history:state.history,incorrect:state.incorrect})],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ana201_quizy_backup.json';a.click()}
+function restore(e){let f=e.target.files[0];let rd=new FileReader();rd.onload=()=>{let d=JSON.parse(rd.result);state.history=d.history||[];state.incorrect=d.incorrect||[];localStorage.setItem('ana201_hist',JSON.stringify(state.history));alert('Restored');renderHome()};rd.readAsText(f)}
+if('indexedDB' in window){indexedDB.open('ana201_quizy_db',1)}
+renderHome();
+</script></body></html>
